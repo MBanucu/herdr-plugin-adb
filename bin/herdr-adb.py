@@ -362,6 +362,7 @@ class Supervisor:
         self.attempts = 0
         self.stop_event = threading.Event()
         self.lock = threading.Lock()
+        self.forward_lock = threading.Lock()
 
     # -- state file ------------------------------------------------------
     def save_state(self) -> None:
@@ -407,6 +408,10 @@ class Supervisor:
 
     def ensure_forwards(self) -> None:
         """(Re)create any missing forward. Raises AdbError on failure."""
+        with self.forward_lock:
+            self._ensure_forwards_locked()
+
+    def _ensure_forwards_locked(self) -> None:
         existing = adb_forward_list(self.cfg, self.serial)
         for name, ch in self.channels.items():
             if ch["local_spec"] and ch["local_spec"] in existing:
