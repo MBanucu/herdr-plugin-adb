@@ -1,0 +1,25 @@
+id = "adb"
+name = "adb transport"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Reach a herdr server running in Termux on an Android device over adb forwards, served as a local socket pair"
+platforms = ["linux", "macos"]
+
+[[startup]]
+command = ["python3", "bin/herdr-adb.py", "restore"]
+
+[[actions]]
+id = "addmachine"
+title = "Add Android device as machine (adb)"
+description = "Discover the adb device, start the forward supervisor, serve the socket pair and register the machine. Re-invoking repairs the transport."
+command = ["python3", "bin/herdr-adb.py", "addmachine"]
+
+[[actions]]
+id = "machine-health"
+title = "Report machine health"
+command = ["python3", "bin/herdr-adb.py", "machine-health"]
+
+[[actions]]
+id = "machine-teardown"
+title = "Tear down machine transport"
+command = ["python3", "bin/herdr-adb.py", "machine-teardown"]
