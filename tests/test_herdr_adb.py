@@ -77,5 +77,40 @@ class TestHealthWithoutState(unittest.TestCase):
             del os.environ["HERDR_MACHINE_LABEL"]
 
 
+class TestDiscoverWithFakeAdb(unittest.TestCase):
+    def setUp(self):
+        import json
+        import tempfile
+        self.dir = tempfile.mkdtemp(prefix="fake-adb-test-")
+        self.state = Path(self.dir) / "state.json"
+        os.environ["FAKE_ADB_STATE_DIR"] = self.dir
+        self.cfg = {"serial": None, "adb": str(ROOT / "tests" / "fake-adb.py")}
+
+    def tearDown(self):
+        del os.environ["FAKE_ADB_STATE_DIR"]
+
+    def write_state(self, online):
+        import json
+        self.state.write_text(json.dumps(
+            {"serial": "FAKE123", "online": online, "forwards": {}}))
+
+    def test_discovers_single_device(self):
+        self.write_state(True)
+        self.assertEqual(herdr_adb.discover_serial(self.cfg), "FAKE123")
+        self.assertEqual(herdr_adb.device_state(self.cfg, "FAKE123"), "device")
+
+    def test_offline_device_is_reported(self):
+        self.write_state(False)
+        with self.assertRaises(herdr_adb.AdbError):
+            herdr_adb.discover_serial(self.cfg)
+        self.assertNotEqual(herdr_adb.device_state(self.cfg, "FAKE123"), "device")
+
+    def test_missing_adb_is_clear(self):
+        cfg = {"serial": None, "adb": "adb-definitely-not-installed-xyz"}
+        with self.assertRaises(herdr_adb.AdbError) as ctx:
+            herdr_adb.discover_serial(cfg)
+        self.assertIn("not found on PATH", str(ctx.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
