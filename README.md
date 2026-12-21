@@ -134,7 +134,14 @@ derivation, config precedence):
 python3 -m unittest discover tests
 ```
 
-End-to-end tests use [`tests/fake-adb.py`](tests/fake-adb.py), a shim that
+End-to-end test (needs a socket-only herdr binary; installs the plugin
+from GitHub and runs everything isolated under `/tmp`):
+
+```bash
+python3 tests/e2e.py /path/to/herdr
+```
+
+It uses [`tests/fake-adb.py`](tests/fake-adb.py), a shim that
 implements `devices`, `get-state`, and `tcp:` forwards (as real local TCP
 forwarders) with a state file that can simulate unplugging the device. The
 plugin lifecycle — install, `addmachine`, machine list/status, `--machine`
