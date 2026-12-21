@@ -3,7 +3,7 @@ name = "adb transport"
 version = "0.1.0"
 min_herdr_version = "0.9.5"
 description = "Reach a herdr server running in Termux on an Android device over adb forwards, served as a local socket pair"
-platforms = ["linux", "macos"]
+platforms = ["linux", "macos", "android"]
 
 [[startup]]
 command = ["python3", "bin/herdr-adb.py", "restore"]
